@@ -26,6 +26,11 @@ class CategoryResource extends Resource
 
     protected static ?int $navigationSort = 4;
 
+    public static function getNavigationGroup(): ?string
+    {
+        return 'Catalogue';
+    }
+
     public static function form(Schema $schema): Schema
     {
         return CategoryForm::configure($schema);

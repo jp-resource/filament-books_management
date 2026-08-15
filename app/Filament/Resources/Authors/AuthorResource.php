@@ -26,6 +26,11 @@ class AuthorResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
+    public static function getNavigationGroup(): ?string
+    {
+        return 'Catalogue';
+    }
+
     public static function form(Schema $schema): Schema
     {
         return AuthorForm::configure($schema);

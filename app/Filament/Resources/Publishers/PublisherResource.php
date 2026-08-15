@@ -26,6 +26,11 @@ class PublisherResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
+    public static function getNavigationGroup(): ?string
+    {
+        return 'Catalogue';
+    }
+
     public static function form(Schema $schema): Schema
     {
         return PublisherForm::configure($schema);

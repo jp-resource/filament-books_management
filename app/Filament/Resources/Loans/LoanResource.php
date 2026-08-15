@@ -23,6 +23,11 @@ class LoanResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    public static function getNavigationGroup(): ?string
+    {
+        return 'Circulation';
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema

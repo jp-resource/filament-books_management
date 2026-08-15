@@ -26,6 +26,11 @@ class BookCopyResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    public static function getNavigationGroup(): ?string
+    {
+        return 'Inventory';
+    }
+
     protected static ?string $modelLabel = 'Book Copy';
 
     protected static ?string $pluralModelLabel = 'Book Copies';

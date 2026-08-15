@@ -23,6 +23,11 @@ class FineResource extends Resource
 
     protected static ?int $navigationSort = 1;
 
+    public static function getNavigationGroup(): ?string
+    {
+        return 'Finance';
+    }
+
     public static function form(Schema $schema): Schema
     {
         return $schema
