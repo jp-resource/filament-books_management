@@ -6,5 +6,4 @@ parameters:
         - app
         - database
     level: 5
-    checkMissingIterableValueType: false
     reportUnmatchedIgnoredErrors: false
