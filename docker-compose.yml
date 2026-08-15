@@ -1,0 +1,23 @@
+# Local infrastructure only.
+# Per CLAUDE.md: Laravel runs on Herd (host), NOT in Docker.
+# This file provides only PostgreSQL as supporting infrastructure.
+
+services:
+  postgres:
+    image: postgres:18
+    container_name: local_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dev
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: first_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - default
+
+volumes:
+  postgres_data:
+    name: local_postgres_data
