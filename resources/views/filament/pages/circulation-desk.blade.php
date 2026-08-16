@@ -6,7 +6,7 @@
                 <x-slot name="description">Issue a book copy to a member</x-slot>
 
                 <form wire:submit="borrow">
-                    {{ $this->borrowForms }}
+                    {{ $this->borrowForm }}
 
                     <div class="mt-4">
                         <x-filament::button type="submit" color="primary">
@@ -23,7 +23,7 @@
                 <x-slot name="description">Process a book return and calculate fines</x-slot>
 
                 <form wire:submit="returnBook">
-                    {{ $this->returnForms }}
+                    {{ $this->returnForm }}
 
                     <div class="mt-4">
                         <x-filament::button type="submit" color="success">

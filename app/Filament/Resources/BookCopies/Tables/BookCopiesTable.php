@@ -24,10 +24,10 @@ class BookCopiesTable
                 TextColumn::make('barcode')
                     ->searchable(),
                 TextColumn::make('book.title')
-                    ->searchable(limit: 50),
+                    ->searchable(),
                 TextColumn::make('status')
                     ->badge()
-                    ->color(fn (string $state): string => BookCopyStatus::from($state)->color()),
+                    ->color(fn (BookCopyStatus $state): string => $state->color()),
                 TextColumn::make('condition')
                     ->badge(),
                 TextColumn::make('location')

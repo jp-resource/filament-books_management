@@ -34,11 +34,11 @@ class BookCopyInfolist
                             ->placeholder('-'),
                         TextEntry::make('condition')
                             ->badge()
-                            ->formatStateUsing(fn (string $state): string => BookCopyCondition::from($state)->label()),
+                            ->formatStateUsing(fn (BookCopyCondition $state): string => $state->label()),
                         TextEntry::make('status')
                             ->badge()
-                            ->color(fn (string $state): string => BookCopyStatus::from($state)->color())
-                            ->formatStateUsing(fn (string $state): string => BookCopyStatus::from($state)->label()),
+                            ->color(fn (BookCopyStatus $state): string => $state->color())
+                            ->formatStateUsing(fn (BookCopyStatus $state): string => $state->label()),
                     ])->columns(2),
                 Section::make('Timestamps')
                     ->schema([

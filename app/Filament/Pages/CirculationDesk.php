@@ -9,22 +9,16 @@ use App\Models\BookCopy;
 use App\Models\Member;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
-use Filament\Forms\Concerns\InteractsWithForms;
-use Filament\Forms\Contracts\HasForms;
-use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Schema;
 use Illuminate\Validation\ValidationException;
 
-class CirculationDesk extends Page implements HasForms
+class CirculationDesk extends Page
 {
-    use InteractsWithForms;
-
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-arrow-right-circle';
 
     protected string $view = 'filament.pages.circulation-desk';
-
-    protected static \UnitEnum|string|null $navigationGroup = 'Circulation';
 
     protected static ?int $navigationSort = 0;
 
@@ -32,23 +26,30 @@ class CirculationDesk extends Page implements HasForms
 
     public ?array $returnData = [];
 
+    public static function getNavigationGroup(): ?string
+    {
+        return 'Circulation';
+    }
+
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->isAdmin() || auth()->user()?->isLibrarian();
+    }
+
     public function mount(): void
     {
-        $this->borrowForms->fill();
-        $this->returnForms->fill();
+        $this->fillForms();
     }
 
-    protected function getForms(): array
+    protected function fillForms(): void
     {
-        return [
-            'borrowForms',
-            'returnForms',
-        ];
+        $this->borrowData = [];
+        $this->returnData = [];
     }
 
-    public function borrowForms(Form $form): Form
+    public function borrowForm(Schema $schema): Schema
     {
-        return $form
+        return $schema
             ->schema([
                 Select::make('member_id')
                     ->label('Member')
@@ -57,7 +58,9 @@ class CirculationDesk extends Page implements HasForms
                     ->preload()
                     ->placeholder('Search member by name or code')
                     ->getSearchResultsUsing(function (string $search): array {
-                        return Member::search($search)
+                        return Member::where('first_name', 'ilike', "%{$search}%")
+                            ->orWhere('last_name', 'ilike', "%{$search}%")
+                            ->orWhere('member_code', 'ilike', "%{$search}%")
                             ->limit(50)
                             ->get()
                             ->mapWithKeys(fn (Member $member) => [
@@ -93,9 +96,9 @@ class CirculationDesk extends Page implements HasForms
             ->statePath('borrowData');
     }
 
-    public function returnForms(Form $form): Form
+    public function returnForm(Schema $schema): Schema
     {
-        return $form
+        return $schema
             ->schema([
                 Select::make('book_copy_id')
                     ->label('Book Copy')
@@ -126,9 +129,9 @@ class CirculationDesk extends Page implements HasForms
 
     public function borrow(): void
     {
-        $data = $this->borrowForms->getState();
-        $member = Member::find($data['member_id']);
-        $bookCopy = BookCopy::find($data['book_copy_id']);
+        $data = $this->borrowData;
+        $member = Member::find($data['member_id'] ?? null);
+        $bookCopy = BookCopy::find($data['book_copy_id'] ?? null);
         $loanDays = (int) ($data['loan_days'] ?? 14);
 
         if ($member === null || $bookCopy === null) {
@@ -150,7 +153,7 @@ class CirculationDesk extends Page implements HasForms
                 ->body("Due date: {$loan->due_date->toDateString()}")
                 ->send();
 
-            $this->borrowForms->fill();
+            $this->fillForms();
         } catch (ValidationException $e) {
             Notification::make()
                 ->danger()
@@ -162,8 +165,8 @@ class CirculationDesk extends Page implements HasForms
 
     public function returnBook(): void
     {
-        $data = $this->returnForms->getState();
-        $bookCopy = BookCopy::find($data['book_copy_id']);
+        $data = $this->returnData;
+        $bookCopy = BookCopy::find($data['book_copy_id'] ?? null);
 
         if ($bookCopy === null) {
             Notification::make()
@@ -176,14 +179,14 @@ class CirculationDesk extends Page implements HasForms
         }
 
         try {
-            $loan = app(ReturnBook::class)->handle($bookCopy);
+            app(ReturnBook::class)->handle($bookCopy);
 
             Notification::make()
                 ->success()
                 ->title('Book returned successfully')
                 ->send();
 
-            $this->returnForms->fill();
+            $this->fillForms();
         } catch (ValidationException $e) {
             Notification::make()
                 ->danger()

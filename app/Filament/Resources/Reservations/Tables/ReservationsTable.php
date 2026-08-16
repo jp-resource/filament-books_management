@@ -25,7 +25,7 @@ class ReservationsTable
             ->columns([
                 TextColumn::make('book.title')
                     ->label('Book')
-                    ->searchable(limit: 50)
+                    ->searchable()
                     ->limit(30),
                 TextColumn::make('member.member_code')
                     ->label('Member')

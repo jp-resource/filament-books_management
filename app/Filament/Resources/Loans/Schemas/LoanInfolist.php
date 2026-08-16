@@ -4,8 +4,8 @@ namespace App\Filament\Resources\Loans\Schemas;
 
 use App\Enums\LoanStatus;
 use App\Models\Loan;
-use Filament\Infolists\Components\Section;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 class LoanInfolist

@@ -30,7 +30,7 @@ class MembersTable
                     ->searchable(),
                 TextColumn::make('status')
                     ->badge()
-                    ->color(fn (string $state): string => MemberStatus::from($state)->color()),
+                    ->color(fn (MemberStatus $state): string => $state->color()),
                 TextColumn::make('membership_expiry_date')
                     ->date()
                     ->sortable(),

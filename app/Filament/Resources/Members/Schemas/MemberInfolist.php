@@ -37,8 +37,8 @@ class MemberInfolist
                             ->placeholder('-'),
                         TextEntry::make('status')
                             ->badge()
-                            ->color(fn (string $state): string => MemberStatus::from($state)->color())
-                            ->formatStateUsing(fn (string $state): string => MemberStatus::from($state)->label()),
+                            ->color(fn (MemberStatus $state): string => $state->color())
+                            ->formatStateUsing(fn (MemberStatus $state): string => $state->label()),
                     ])->columns(3),
                 Section::make('Timestamps')
                     ->schema([
